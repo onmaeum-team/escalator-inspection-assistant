@@ -141,6 +141,15 @@ flowchart LR
 ## 📂 폴더 구조
 
 ```
+escalator-inspection-assistant/
+├── application/          # Flutter 안드로이드 앱 (lib/, android/, pubspec.yaml …)
+├── docs/                 # 개발 문서 6종 (PDF)
+└── README.md
+```
+
+앱 코드 (`application/lib/`)
+
+```
 lib/
 ├── main.dart                          # 앱 시작점, 라우트
 ├── constants/app_theme.dart           # 공통 색상·테마
@@ -168,12 +177,12 @@ lib/
 
 ```bash
 git clone https://github.com/onmaeum-team/escalator-inspection-assistant.git
-cd escalator-inspection-assistant
+cd escalator-inspection-assistant/application
 flutter pub get
 flutter run            # 실제 안드로이드 폰 권장 (에뮬레이터는 마이크·스피커가 달라 음성 시험이 어려움)
 ```
 
-릴리스 APK는 `flutter build apk --release`로 만듭니다 (`build/app/outputs/flutter-apk/app-release.apk`).
+릴리스 APK는 `application` 폴더에서 `flutter build apk --release`로 만듭니다 (`application/build/app/outputs/flutter-apk/app-release.apk`). Android Studio에서는 `application` 폴더를 엽니다.
 
 ### 보드 연결
 
@@ -231,12 +240,12 @@ flutter run            # 실제 안드로이드 폰 권장 (에뮬레이터는 �
 
 | # | 문서 | 작성 |
 | --- | --- | --- |
-| 01 | [요구사항 정의서](docs/01_요구사항정의서.pdf) | 조해리 |
-| 02 | [아키텍처 설계서](docs/02_아키텍처설계서.pdf) | 정래원 |
-| 03 | [모델 설계 및 최적화](docs/03_모델설계및최적화.pdf) | 임창수 |
-| 04 | [API 및 인터페이스 정의서](docs/04_API및인터페이스정의서.pdf) | 조해리 |
-| 05 | [테스트 계획서 및 결과 보고서](docs/05_테스트계획서및결과보고서.pdf) | 임창수 |
-| 06 | [배포 및 통합 가이드](docs/06_배포및통합가이드.pdf) | 박나현 |
+| 01 | [요구사항 정의서](docs/%5BN%5D2%ED%8C%80%28%EC%98%A8%EB%A7%88%EC%9D%8C%29%2001_%EC%9A%94%EA%B5%AC%EC%82%AC%ED%95%AD%EC%A0%95%EC%9D%98%EC%84%9C.pdf) | 조해리 |
+| 02 | [아키텍처 설계서](docs/%5BN%5D2%ED%8C%80%28%EC%98%A8%EB%A7%88%EC%9D%8C%29%2002_%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98%EC%84%A4%EA%B3%84%EC%84%9C.pdf) | 정래원 |
+| 03 | [모델 설계 및 최적화](docs/%5BN%5D2%ED%8C%80%28%EC%98%A8%EB%A7%88%EC%9D%8C%29%2003_%EB%AA%A8%EB%8D%B8%EC%84%A4%EA%B3%84%EB%B0%8F%EC%B5%9C%EC%A0%81%ED%99%94.pdf) | 임창수 |
+| 04 | [API 및 인터페이스 정의서](docs/%5BN%5D2%ED%8C%80%28%EC%98%A8%EB%A7%88%EC%9D%8C%29%2004_API%EB%B0%8F%EC%9D%B8%ED%84%B0%ED%8E%98%EC%9D%B4%EC%8A%A4%EC%A0%95%EC%9D%98%EC%84%9C.pdf) | 조해리 |
+| 05 | [테스트 계획서 및 결과 보고서](docs/%5BN%5D2%ED%8C%80%28%EC%98%A8%EB%A7%88%EC%9D%8C%29%2005_%ED%85%8C%EC%8A%A4%ED%8A%B8%EA%B3%84%ED%9A%8D%EC%84%9C%EB%B0%8F%EA%B2%B0%EA%B3%BC%EB%B3%B4%EA%B3%A0%EC%84%9C.pdf) | 임창수 |
+| 06 | [배포 및 통합 가이드](docs/%5BN%5D2%ED%8C%80%28%EC%98%A8%EB%A7%88%EC%9D%8C%29%2006_%EB%B0%B0%ED%8F%AC%EB%B0%8F%ED%86%B5%ED%95%A9%EA%B0%80%EC%9D%B4%EB%93%9C.pdf) | 박나현 |
 
 ## 🌿 브랜치 · 태그
 

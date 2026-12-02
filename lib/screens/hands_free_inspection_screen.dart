@@ -8,7 +8,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';  // 점검 중 화면 꺼짐 
 import '../constants/app_theme.dart';  // 앱 공통 색상
 import '../controllers/api_client.dart';  // 서버 호출 (ApiClient, ApiOffline, ApiError)
 import '../controllers/equipment_repository.dart';  // 제출 후 설비 이력 새로고침
-import '../controllers/voice_guide.dart';  // 보드 TTS 음성 재생 자리 (지금은 재생 안 함)
+import '../controllers/voice_guide.dart';  // 보드 TTS 음성 재생
 import '../controllers/voice_listener.dart';  // 계속 듣기 VAD
 import '../models/inspection_session.dart';  // 서버 응답 모델
 import '../widgets/common_app_header.dart';  // 공통 상단 헤더
@@ -55,7 +55,8 @@ class _Utterance {
   final int seq;  // 발화 순번 (clientSeq). 다시 보내도 같은 번호 → 서버가 두 번 기록하지 않음
   final Uint8List? wav;  // 녹음 (또는)
   final String? text;  // 테스트 글자
-  const _Utterance(this.seq, this.wav, this.text);
+  final int epoch;  // 몇 번째 '듣기' 구간에서 나온 말인지 (마이크를 멈추면 이전 구간 말은 버림)
+  const _Utterance(this.seq, this.wav, this.text, this.epoch);
 }
 
 class _HandsFreeInspectionScreenState extends State<HandsFreeInspectionScreen> {  // 화면 상태
@@ -69,6 +70,7 @@ class _HandsFreeInspectionScreenState extends State<HandsFreeInspectionScreen> {
   bool _reviewing = false;  // 검토 화면이 열려 있음 (이때도 듣지 않음)
   final List<_Utterance> _unsent = [];  // 연결이 끊겨 못 보낸 발화 (순서대로)
   Timer? _reconnect;  // 끊겼을 때 5초마다 연결 확인
+  int _epoch = 0;  // 마이크를 멈출 때마다 +1 → 멈추기 전에 말한 것은 보내지도, 결과를 보여 주지도 않음
 
   _Phase _phase = _Phase.starting;  // 지금 화면 단계
   String? _error;  // 오류 문구
@@ -167,7 +169,7 @@ class _HandsFreeInspectionScreenState extends State<HandsFreeInspectionScreen> {
   /// 발화 하나를 순서대로 서버에 보냄 (clientSeq 로 재전송 중복 방지)
   void _enqueue({Uint8List? wav, String? text}) {  // 녹음(wav) 또는 테스트 글자(text) 하나를 보냄
     if (_inspectionId == null) return;  // 점검이 시작 전이면 무시
-    final u = _Utterance(++_seq, wav, text);  // 순번을 붙여 발화 하나로 묶음
+    final u = _Utterance(++_seq, wav, text, _epoch);  // 순번을 붙여 발화 하나로 묶음
     final waiting = [..._unsent, u];  // 못 보낸 발화가 있으면 그것부터 (말한 순서 유지)
     _unsent.clear();
     for (final x in waiting) {
@@ -181,8 +183,9 @@ class _HandsFreeInspectionScreenState extends State<HandsFreeInspectionScreen> {
     setState(() => _busy++);  // 처리 중 개수 +1 (화면에 '기록하는 중')
     _queue = _queue.then((_) async {  // 앞 발화 처리가 끝난 뒤에 이어서 처리 (순서 보장)
       try {
+        if (u.epoch != _epoch) return;  // 마이크를 멈추기 전에 말한 것 → 보내지 않음
         final r = await _sendWithRetry(id, u);  // 끊기면 몇 번 다시 시도
-        if (r != null && mounted) _apply(r);  // 결과를 화면에 반영
+        if (r != null && mounted && u.epoch == _epoch) _apply(r);  // 멈춘 뒤에 도착한 결과는 화면에 반영하지 않음
       } finally {  // 성공이든 실패든
         if (mounted) setState(() => _busy--);  // 처리 중 개수 -1
       }
@@ -193,6 +196,7 @@ class _HandsFreeInspectionScreenState extends State<HandsFreeInspectionScreen> {
   Future<UtteranceResult?> _sendWithRetry(String id, _Utterance u) async {
     const waits = [1, 2, 4];  // 다시 보내기 전 기다릴 시간 (초)
     for (var i = 0; ; i++) {
+      if (u.epoch != _epoch) return null;  // 다시 시도하는 사이에 마이크를 멈췄으면 그만
       if (_unsent.isNotEmpty) {  // 앞 발화가 이미 보관됐으면 이것도 보관 (순서가 바뀌지 않게)
         _unsent.add(u);
         return null;
@@ -248,7 +252,7 @@ class _HandsFreeInspectionScreenState extends State<HandsFreeInspectionScreen> {
     _syncListening();  // 듣기 멈춤
     if (mounted) setState(() {});  // '안내 중…' 표시
     await _voice.speak(text, audioId: audioId);  // 다 읽을 때까지 기다림
-    await Future.delayed(const Duration(milliseconds: 300));  // 스피커 울림이 사라질 때까지 잠깐
+    await Future.delayed(const Duration(milliseconds: 800));  // 스피커 울림이 사라질 때까지 잠깐 (300이면 메아리가 들어와서 늘림)
     if (my != _sayId) return;  // 그사이 새 안내가 시작됐으면 그쪽이 끝날 때 다시 듣기
     _talking = false;
     _syncListening();  // 다시 듣기
@@ -258,7 +262,16 @@ class _HandsFreeInspectionScreenState extends State<HandsFreeInspectionScreen> {
   void _syncListening() => _listener.paused = _talking || _reviewing || _userPaused;  // 안내 중·검토 중·사용자가 멈췄으면 듣지 않음
 
   void _togglePause() {  // 마이크 버튼: 듣기 멈춤 ↔ 다시 듣기
-    setState(() => _userPaused = !_userPaused);
+    setState(() {
+      _userPaused = !_userPaused;
+      if (_userPaused) {  // 멈출 때: 아직 처리 안 된 말은 전부 버림
+        _epoch++;  // 줄 서 있던 말은 보내지 않고, 늦게 온 결과도 무시
+        _unsent.clear();  // 보관했다가 나중에 보낼 말도 버림
+        _reconnect?.cancel();  // 다시 보내기 확인도 멈춤
+        _reconnect = null;
+        _voice.stop();  // 읽던 안내도 멈춤
+      }
+    });
     _syncListening();
   }
 

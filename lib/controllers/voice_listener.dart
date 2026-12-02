@@ -68,6 +68,8 @@ class VoiceListener {
       encoder: AudioEncoder.pcm16bits, // 압축 없는 16비트 소리 (PCM)
       sampleRate: sampleRate, // 16kHz
       numChannels: 1, // 모노
+      echoCancel: true, // 폰 스피커에서 나온 안내 소리를 마이크에서 빼기 (통화할 때처럼)
+      noiseSuppress: true, // 주변 잡음 줄이기
     ));
     _sub = stream.listen(_onChunk); // 소리 조각이 올 때마다 _onChunk 실행
     return true; // 듣기 시작 성공

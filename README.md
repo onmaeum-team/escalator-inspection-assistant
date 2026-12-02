@@ -1,189 +1,256 @@
 <div align="center">
 
-# 🛗 에스컬레이터 음성 점검 보조 앱
+# 🛗 모시응 · 에스컬레이터 음성 점검 앱
 
-**장갑 낀 손 그대로, 말로 끝내는 에스컬레이터 점검**
+**장갑 낀 채 말하면, 인터넷 없이 점검표 기록부터 보고서까지**
 
-음성 기반 온디바이스 AI 점검 보조 시스템
+한성대학교 모바일시스템응용프로젝트 · N분반 2팀 **온마음** · 산학협력 마음AI
 
 ![Flutter](https://img.shields.io/badge/Flutter-02569B?style=flat-square&logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-0175C2?style=flat-square&logo=dart&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-3DDC84?style=flat-square&logo=android&logoColor=white)
-![Orange Pi](https://img.shields.io/badge/On--Device-Orange%20Pi-FF6F00?style=flat-square)
-![Offline](https://img.shields.io/badge/Offline-100%25-2563EB?style=flat-square)
+![Orange Pi](https://img.shields.io/badge/On--Device-Orange%20Pi%205%20Plus-FF6F00?style=flat-square)
+![Offline](https://img.shields.io/badge/Internet-Not%20required-2563EB?style=flat-square)
 
 </div>
 
 ---
 
-## 📌 소개
+## 📌 프로젝트 소개
 
-지하철역과 대형 쇼핑몰의 에스컬레이터를 점검하는 기사님은 기름 묻은 장갑을 낀 채 종이 점검표를 채우고,
-퇴근 전 사무실에서 같은 내용을 시스템에 다시 입력합니다. 지하 기계실은 네트워크도 잘 잡히지 않습니다.
+에스컬레이터 점검 기사는 기름 묻은 안전장갑을 낀 채 지하 기계실에서 일합니다. 종이에 적기 어렵고, 사무실로 돌아가 같은 내용을 다시 입력하며, 항목마다 점검 주기가 달라 빠뜨리기 쉽습니다. 기계실은 인터넷도 잘 되지 않습니다.
 
-이 앱은 **QR/NFC로 설비를 인식**하고, **말로 점검 결과를 남기면** 휴대용 온디바이스 보드가
-**STT + LLM으로 표준 점검 보고서를 자동 완성**합니다. 인터넷이 없어도 모든 과정이 동작합니다.
+**모시응**은 기사가 말로 점검 결과를 남기면, 휴대용 온디바이스 보드(Orange Pi 5 Plus)의 AI가 **법정 점검표 항목·위치·판정으로 기록**하고 **보고서까지 자동으로 만드는** 시스템입니다. 받아쓰기(STT), 기록(LLM), 판정, 저장, 안내 음성(TTS)이 모두 보드 안에서 처리되어 **인터넷 없이 동작**합니다.
 
-> "작업하면서 '브레이크 상태 양호'라고 말만 해도 보고서가 자동 완성되고 누락까지 잡아준다면 안 쓸 이유가 없죠."
-> — 승강기 유지보수 15년 차 선임 기사 페르소나
+이 저장소는 점검 기사가 쓰는 **Flutter 안드로이드 앱**입니다. 보드 서버는 [edge-server](https://github.com/onmaeum-team/edge-server) 저장소에 있습니다.
+
+```
+"아래쪽 핸드레일 인입구 스위치 눌러도 반응이 없어"
+        ↓  (보드에서 약 4초)
+3.6.12 손잡이 인입구 장치 · 하부 · 부적합 · 특기사항: 인입구 스위치 미작동
+```
+
+## 👥 팀 소개
+
+| 이름 | 역할 | 담당 |
+| --- | --- | --- |
+| 정래원 (팀장) | 로직 · 통합 | 점검 로직·데이터, 보드 네트워크·자동 실행, 아키텍처 설계서 |
+| 박나현 | 앱 · UX | Flutter 앱 원작성, 화면·사용자 경험, 배포·통합 가이드 |
+| 임창수 | 온디바이스 AI | LLM·STT 학습, 양자화·보드 이식·실측, 모델 설계·테스트 문서 |
+| 조해리 | AI 서버 · 앱 연동 | STT→LLM→판정 서버, 앱-서버 연동·핸즈프리 점검 화면, 실기기 시연, 요구사항·API 문서 |
+
+- 지도교수: 정병덕 교수님 (한성대학교)
+- 산업체 멘토: 마음AI, 김민선 멘토님, 한화평 멘토님
 
 ## 🎯 해결하는 문제
 
-| 현장의 불편 | 앱의 해결 방법 |
+| 현장의 불편 | 모시응의 해결 |
 | --- | --- |
-| 장갑을 벗고 종이에 수기 작성 | 음성으로 기록, 장갑 낀 채 누를 수 있는 큰 버튼 |
-| 사무실 복귀 후 시스템에 재입력 (1~2시간) | 점검 종료와 동시에 보고서 자동 완성 |
-| 항목별 점검 주기(1·3·6·12개월)가 달라 누락 위험 | 설비 스캔 시 이번 달 필수 항목·지연 항목 자동 안내 |
-| 지하 기계실 네트워크 음영 | 온디바이스 보드에서 STT·LLM·DB 처리, 오프라인 100% 동작 |
-| 치수 측정값 이상 여부를 일일이 대조 | 기준치와 비교해 정상/이상 자동 판정 |
+| 장갑 때문에 종이·폰에 적기 어려움 | 버튼 없이 **말로 기록**, 꼭 필요한 버튼은 크게 |
+| 사무실에서 다시 입력 | 제출하면 **보고서 자동 생성** (폰에서 PDF 저장) |
+| 항목마다 점검 주기(1·3·6개월 등)가 다름 | QR 스캔 → **이번 달 점검 대상만** 자동 선정 |
+| 안 본 항목과 이상 없는 항목이 섞임 | **미점검을 따로 관리**, 제출 전 경고 |
+| 측정값을 기준표와 일일이 대조 | 숫자를 말하면 **법정 기준으로 자동 판정** |
+| 지하 기계실 인터넷 음영 | 모든 AI가 **보드 안에서** 동작 |
 
 ## ✨ 주요 기능
 
-- **설비 스캔 (QR)** — 스캔 한 번으로 설비 정보, 기본제원, 이번 달 필수 점검 항목 확인
-- **새 설비 등록** — 처음 보는 설비도 QR로 등록하고 온디바이스 DB에 있는 이력을 바로 가져오기
-- **AI 가이드 음성 점검** — 마이크 버튼 하나로 점검 내용을 말하면 실시간 텍스트 변환
-- **AI 보고서 검토·수정** — 부위별 상태(정상/주의/긴급)와 이상 소견을 확인하고 원문 수정 후 제출
-- **점검 기록·이력 조회** — 설비별 타임라인, 항목 음성 검색, 주의 건만 모아보기
+- **설비 식별 (QR)**: 스캔 한 번으로 설비 정보와 지난 점검 이력 확인. 처음 보는 QR은 새 설비로 등록
+- **점검 종류 선택**: 정기검사(법정 점검표 70개) 또는 월간 자체점검(주기가 돌아온 항목만)
+- **핸즈프리 음성 기록**: 앱이 계속 듣다가 말한 구간만 보드로 전송 → 항목·위치·판정·특기사항·조치 필요까지 기록
+- **되묻기**: 위치가 빠지면 "상부, 하부 중 어디인가요?", 기준이 없는 측정값은 "적합인가요?"
+- **법정 기준 자동 판정**: 예) 스커트 틈새 좌 3mm / 우 5mm → 4mm 초과로 부적합 (판정은 AI가 아니라 규칙이 함)
+- **잘못된 기록 방지**: 상관없는 말 무시, 말에 없는 항목·숫자는 기록 안 함, 안내 음성 메아리 무시
+- **음성 명령 + 버튼**: "방금 거 잘못 말했어", "몇 개 남았어", "건너뛰기", "나머지 건너뛰기", "점검 끝"
+- **음성 안내**: 보드 TTS(VITS)가 만든 안내를 앱이 재생 (재생 중에는 듣지 않음)
+- **듣기 멈춤**: 마이크 버튼을 누르면 듣기를 멈추고, 멈추기 전에 쌓인 말도 보내지 않음
+- **검토 · 제출 · 보고서**: 결과 수정 → 미점검 경고 → 제출 → 보고서를 폰 브라우저에서 PDF로 저장
+- **연결 끊김 대비**: 끊기면 재시도 후 보관했다가 연결되면 순서대로 다시 전송
 
-## 📱 화면 구성
-
-| 프레임 | 화면 | 파일 | 담당 |
-| --- | --- | --- | --- |
-| 1 | 설비 스캔 (QR/NFC, 최근 점검) | `screens/scan_screen.dart` | 조해리 |
-| 2 | 점검 기록 · 설비 이력 | `screens/home_screen.dart` | 조해리 |
-| 3 | 점검 항목 | `screens/inspection_screen.dart` | 박나현 |
-| 5 | 음성 점검 | `screens/voice_inspection_screen.dart` | 박나현 |
-| 4 | 점검 결과 확인·수정 | `screens/result_screen.dart` | 박나현 |
-
-<!-- 스크린샷: docs/screenshots/ 에 이미지를 넣고 아래 주석을 풀어 주세요
-<p align="center">
-  <img src="docs/screenshots/scan.png" width="200"/>
-  <img src="docs/screenshots/history.png" width="200"/>
-  <img src="docs/screenshots/voice.png" width="200"/>
-  <img src="docs/screenshots/result.png" width="200"/>
-</p>
--->
-
-### 점검 흐름
+## 🔄 점검 흐름
 
 ```mermaid
 flowchart LR
-    A[설비 스캔<br/>QR / NFC] --> B{등록된 설비?}
-    B -- 예 --> C[이번 달 필수 항목 안내]
-    B -- 아니오 --> D[새 설비 등록<br/>이력 가져오기]
-    D --> C
-    C --> E[점검 항목]
-    E --> F[음성 점검<br/>STT]
-    F --> G[AI 보고서 생성<br/>LLM]
-    G --> H[검토·수정 후 제출]
-    H --> I[점검 기록에 저장]
+    A[QR 스캔] --> B{등록된 설비?}
+    B -- 아니오 --> R[새 설비 등록] --> C
+    B -- 예 --> C[점검 종류 선택<br/>정기검사 / 월간 자체점검]
+    C --> D[말로 점검<br/>핸즈프리]
+    D --> E{빠진 정보?}
+    E -- 예 --> Q[되묻기] --> D
+    E -- 아니오 --> F[기록 · 음성 안내]
+    F --> D
+    D --> G[검토 · 수정]
+    G --> H{미점검 있음?}
+    H -- 예 --> W[경고 후 확인] --> I
+    H -- 아니오 --> I[제출 → 보고서 PDF]
 ```
 
 ## 🏗 시스템 구조
 
 ```mermaid
 flowchart LR
-    subgraph Phone[스마트폰]
-        APP[Flutter 앱<br/>화면 · 로컬 캐시]
+    subgraph Phone[스마트폰 · 이 저장소]
+        APP[Flutter 앱<br/>QR · 화면]
+        VAD[마이크 VAD<br/>말한 구간만 WAV]
+        PLAY[안내 음성 재생]
     end
-    subgraph Board[온디바이스 보드 · Orange Pi]
-        API[REST API 서버]
-        STT[STT]
-        LLM[LLM 보고서 생성]
-        DB[(점검 이력 DB)]
-        API --- STT
-        API --- LLM
-        API --- DB
+    subgraph Board[Orange Pi 5 Plus · edge-server]
+        API[FastAPI 서버]
+        STT[STT<br/>Whisper small · CPU]
+        LLM[LLM<br/>Llama-3.2-1B LoRA · NPU]
+        RULE[규칙 엔진<br/>판정 · 누락 · 보고서]
+        TTS[TTS<br/>VITS · CPU]
+        DB[(점검 이력 · 보고서)]
+        API --> STT --> LLM --> RULE --> DB
+        RULE --> TTS
     end
-    CLOUD[(클라우드<br/>동기화 · 선택)]
-    APP <-- 근거리 무선 --> API
-    DB -. 인터넷 될 때만 .-> CLOUD
+    VAD -- 로컬 Wi-Fi · REST --> API
+    API -- 결과 · 안내 음성 --> APP
+    APP --> PLAY
 ```
 
-- 앱은 보드의 API를 먼저 호출하고, 받은 데이터는 폰에 캐시합니다.
-- 보드와 연결이 끊기면 마지막으로 받은 이력을 보여주고, 연결되면 자동으로 다시 동기화합니다.
+- 폰은 화면·녹음·카메라만 맡고, 계산과 판단은 모두 보드가 합니다.
+- 폰과 보드는 같은 로컬 Wi-Fi(폰 핫스팟 또는 공유기)로 연결합니다. 인터넷은 필요 없습니다.
+- 녹음 원본은 저장하지 않고, 외부로 보내지 않습니다.
+
+## 📊 결과
+
+| 항목 | 결과 |
+| --- | --- |
+| 실제 폰 점검 문장 기록 (11/13) | 14 / 14 정확 |
+| 보드 평가 음성 → 기록 (37개) | 함수 일치 37 / 37 |
+| 보드 STT (중앙값) | 3.80초 → **1.22초** (말 길이만큼만 인코딩) |
+| 보드 전체 응답 (중앙값 / 최대) | **4.3초** / 8.1초 |
+| LLM 정확도 (PC, 11,485문장) | 완전 일치 98.4% |
+| 실기기 잘못된 기록 | 5건 발견 → 안전장치 추가 후 0건 |
+| 최종 시연 (11/26) | 보드 + 앱, 인터넷 없이 전 과정 동작 |
+
+자세한 측정은 개발 문서 03·05와 [edge-server README](https://github.com/onmaeum-team/edge-server)를 참고하세요.
 
 ## 🛠 기술 스택
 
 | 구분 | 사용 기술 |
 | --- | --- |
-| 앱 | Flutter (Dart 3), Material 3 |
-| 통신 · 저장 | `http`, `shared_preferences` |
-| 온디바이스 | Orange Pi, STT, LLM |
-| 협업 | GitHub, Figma, Notion |
+| 앱 | Flutter (Dart 3), Material 3, Android |
+| 앱 패키지 | `record` (마이크 PCM), `mobile_scanner` (QR), `http`, `shared_preferences`, `wakelock_plus`, `url_launcher`, `audioplayers` (안내 음성) |
+| 보드 서버 | Python, FastAPI ([edge-server](https://github.com/onmaeum-team/edge-server)) |
+| AI | Whisper small (STT), Llama-3.2-1B + LoRA (RKLLM w8a8, NPU), VITS (TTS) |
+| 하드웨어 | Orange Pi 5 Plus (RK3588, NPU 6 TOPS, RAM 16GB) + USB Wi-Fi 동글 |
+| 협업 | GitHub, Notion, Figma |
 
 ## 📂 폴더 구조
 
 ```
 lib/
-├── main.dart                     # 앱 시작점, 라우트 설정
-├── constants/
-│   └── app_theme.dart            # 공통 색상·테마
+├── main.dart                          # 앱 시작점, 라우트
+├── constants/app_theme.dart           # 공통 색상·테마
 ├── models/
-│   ├── equipment.dart            # 설비 · 기본제원 · 점검 기록 · 점검 주기
-│   └── inspection_item.dart      # 점검 항목 (프레임 3)
+│   ├── equipment.dart                 # 설비 · 기본제원 · 점검 이력
+│   ├── inspection_item.dart           # 점검 항목
+│   └── inspection_session.dart        # 점검 세션 · 발화 처리 결과 (서버 응답)
 ├── controllers/
-│   ├── api_client.dart           # REST API 호출
-│   ├── equipment_repository.dart # API → 캐시 → 더미 데이터 순 조회
-│   └── on_device_db.dart         # 보드 연동 전 개발·시연용 더미 데이터
+│   ├── api_client.dart                # 보드 REST API 호출, 서버 주소 저장
+│   ├── equipment_repository.dart      # 설비·이력 조회 (API → 캐시 → 예시 데이터)
+│   ├── voice_listener.dart            # 계속 듣기 VAD (말한 구간만 WAV로)
+│   ├── voice_guide.dart               # 보드 TTS 안내 음성 재생
+│   └── on_device_db.dart              # 보드 없이 화면을 볼 때 쓰는 예시 데이터
 ├── screens/
-│   ├── main_shell.dart           # 하단 탭 (설비 스캔 / 점검 기록)
-│   ├── scan_screen.dart          # 프레임 1
-│   ├── home_screen.dart          # 프레임 2
-│   ├── inspection_screen.dart    # 프레임 3
-│   └── voice_inspection_screen.dart  # 프레임 5
+│   ├── main_shell.dart                # 하단 탭 (설비 스캔 / 점검 기록)
+│   ├── scan_screen.dart               # QR 스캔, 설비 정보, 점검 시작
+│   ├── home_screen.dart               # 점검 기록 · 설비 이력
+│   └── hands_free_inspection_screen.dart  # 핸즈프리 음성 점검 · 검토 · 제출 · 지난 점검 상세
 └── widgets/
-    ├── common_widgets.dart       # 헤더, 카드, 배지, 기본제원 카드 등
-    └── equipment_sheet.dart      # 스캔 결과 바텀시트
+    ├── server_url_dialog.dart         # 보드 주소 입력 창
+    └── ...                            # 헤더, 카드, 배지 등 공통 위젯
 ```
 
 ## 🚀 실행 방법
 
 ```bash
-git clone <저장소 주소>
-cd <프로젝트 폴더>
+git clone https://github.com/onmaeum-team/escalator-inspection-assistant.git
+cd escalator-inspection-assistant
 flutter pub get
-flutter run
+flutter run            # 실제 안드로이드 폰 권장 (에뮬레이터는 마이크·스피커가 달라 음성 시험이 어려움)
 ```
 
-- 기본 설정은 **보드 없이 더미 데이터로 동작**합니다. 설비 스캔 탭에서 스캔 박스를 누르면 테스트용 QR을 고를 수 있습니다.
-- Android Studio에서 실행할 때는 실행 설정이 **Flutter**로 잡혀 있는지 확인하세요. (Dart Command Line App으로 실행하면 `dart:ui` 오류가 납니다.)
+릴리스 APK는 `flutter build apk --release`로 만듭니다 (`build/app/outputs/flutter-apk/app-release.apk`).
 
-### 온디바이스 보드 연결
+### 보드 연결
 
-1. `lib/controllers/api_client.dart`
-   - `useServer = true`
-   - `baseUrl = 'http://<보드 IP>:<포트>'`
-2. `android/app/src/main/AndroidManifest.xml`의 `<application>`에 `android:usesCleartextTraffic="true"` 추가
-3. 응답 필드명이 다르면 `models/equipment.dart`의 `fromJson`만 수정
+1. 보드에서 [edge-server](https://github.com/onmaeum-team/edge-server)를 켭니다 (포트 8080).
+2. 폰과 보드를 **같은 Wi-Fi**에 연결합니다 (폰 핫스팟 또는 공유기).
+3. 폰 크롬에서 `http://<보드 IP>:8080/api/health`가 열리는지 확인합니다.
+4. 앱에서 점검을 시작하고 **도움말 · 설정 → 주소 바꾸기**(또는 연결 오류 화면의 **보드 주소 바꾸기**)에 보드 IP를 넣습니다. IP만 넣으면 `:8080`이 자동으로 붙고, 주소는 폰에 저장됩니다.
 
-## 🔌 API
-
-| 화면 | Method | Endpoint |
-| --- | --- | --- |
-| QR / NFC 스캔, 설비 정보 | `GET` | `/api/escalators/{escalatorId}` |
-| 최근 점검 이력, 점검 기록, 설비 이력 | `GET` | `/api/escalators/{escalatorId}/histories` |
-| 점검 항목 | `GET` | `/api/escalators/{escalatorId}/items` |
-| 체크박스 | `PATCH` | `/api/escalators/{escalatorId}/items/{itemId}` |
-| 음성 점검 기록 | `POST` | `/api/inspections/voice` |
-| 점검 결과 요약 | `GET` | `/api/inspections/{inspectionId}/result` |
-| 점검 항목 결과 수정 | `PATCH` | `/api/inspections/{inspectionId}/items/{itemId}` |
-| 최종 결과 저장·제출 | `POST` | `/api/inspections/{inspectionId}/submit` |
-
-자세한 요청·응답 형식은 팀 노션의 API 명세서를 참고하세요.
-
-## 🌿 브랜치 · 커밋 규칙
-
-- 각자 개인 브랜치에서 작업한 뒤 PR로 합칩니다.
-- 로컬 브랜치는 **같은 이름의 원격 브랜치**를 따라가게 설정합니다: `git branch -u origin/<내 브랜치>`
-- `.idea/workspace.xml` 등 IDE 개인 설정 파일은 커밋하지 않습니다.
-
-| 태그 | 의미 |
+| 상황 | 주소 |
 | --- | --- |
-| `feat` | 새 기능 |
-| `fix` | 버그 수정 |
-| `design` | UI·스타일 변경 |
-| `refactor` | 동작 변화 없는 코드 정리 |
-| `docs` | 문서 수정 |
-| `chore` | 설정·패키지 변경 |
+| 보드 + 폰 핫스팟 / 공유기 | 보드 IP (보드에서 `hostname -I`) |
+| 노트북 서버 + 같은 Wi-Fi | 노트북 IP |
+| 실제 폰 + USB (개발) | `localhost` (`adb reverse tcp:8080 tcp:8080`) |
+| 에뮬레이터 | `10.0.2.2` |
 
+연결이 안 되면: 폰을 비행기 모드로 두고 Wi-Fi만 켜기(인터넷 없는 Wi-Fi 대신 모바일 데이터로 요청이 가는 것 방지), 보드 방화벽 `sudo ufw allow 8080`.
+
+## 🗣 말로 할 수 있는 것
+
+| 말 | 동작 |
+| --- | --- |
+| "상부 비상정지장치 정상 작동합니다" | 3.6.2 상부 적합 기록 |
+| "디딤판 스커트 틈새 왼쪽 3밀리 오른쪽 5밀리" → "하부" | 위치를 되묻고 법정 기준으로 부적합 판정 |
+| "다음 스텝 레일 고정 볼트 풀렸어 업체 불러야겠어" | 부적합 · 조치 필요 |
+| "방금 거 잘못 말했어" / "되돌려 줘" | 마지막 기록 취소 |
+| "몇 개 남았어" | 남은 개수와 다음 항목 3개 |
+| "다시 읽어 줘" | 방금 안내 다시 |
+| "건너뛰기" / "나머지 건너뛰기" / "점검 끝" | 질문 넘기기 / 남은 항목 미점검으로 검토 / 빠진 항목 확인 |
+
+짧은 명령은 받아쓰기가 틀리기 쉬워 같은 기능을 화면 버튼으로도 제공합니다.
+
+## 🔌 API (보드 서버)
+
+| 메서드 | 경로 | 앱에서 쓰는 곳 |
+| --- | --- | --- |
+| GET | `/api/health` | 연결 확인 |
+| GET | `/api/audio/{audioId}` | 안내 음성 재생 |
+| GET · POST | `/api/escalators` | 설비 목록 · 새 설비 등록 |
+| GET | `/api/escalators/{id}` | QR 스캔 → 설비 정보 |
+| GET | `/api/escalators/{id}/histories` | 점검 이력 |
+| GET | `/api/escalators/{id}/items` | 이번 점검 대상 |
+| POST | `/api/inspections` | 점검 시작 (정기검사 / 월간 자체점검) |
+| GET | `/api/inspections/{iid}` | 점검 상태 |
+| POST | `/api/inspections/{iid}/utterances` | 발화 전송 (WAV 또는 텍스트, 순번으로 중복 방지) |
+| POST | `/api/inspections/{iid}/undo` | 마지막 기록 취소 |
+| PATCH | `/api/inspections/{iid}/items/{code}` | 검토 화면에서 직접 수정 |
+| POST | `/api/inspections/{iid}/finish` | 점검 끝 (빠진 항목 확인) |
+| GET | `/api/inspections/{iid}/result` | 결과 요약 |
+| POST | `/api/inspections/{iid}/submit` | 제출 |
+| GET | `/api/inspections/{iid}/report` | 보고서 (HTML → PDF 저장) |
+
+요청·응답 형식은 개발 문서 04를 참고하세요.
+
+## 📚 개발 문서 (6종)
+
+| # | 문서 | 작성 |
+| --- | --- | --- |
+| 01 | [요구사항 정의서](docs/01_요구사항정의서.pdf) | 조해리 |
+| 02 | [아키텍처 설계서](docs/02_아키텍처설계서.pdf) | 정래원 |
+| 03 | [모델 설계 및 최적화](docs/03_모델설계및최적화.pdf) | 임창수 |
+| 04 | [API 및 인터페이스 정의서](docs/04_API및인터페이스정의서.pdf) | 조해리 |
+| 05 | [테스트 계획서 및 결과 보고서](docs/05_테스트계획서및결과보고서.pdf) | 임창수 |
+| 06 | [배포 및 통합 가이드](docs/06_배포및통합가이드.pdf) | 박나현 |
+
+## 🌿 브랜치 · 태그
+
+| 이름 | 내용 |
+| --- | --- |
+| `main` | 최종 제출본 |
+| `v1.0-final` | 최종 발표·제출 기준 태그 |
+| `v0.1.0-demo` | 중간 시연용 데모 APK 기준 |
+
+- 각자 개인 브랜치에서 작업한 뒤 PR로 `main`에 합쳤습니다.
+- 커밋 태그: `feat` 새 기능 · `fix` 버그 수정 · `design` UI · `refactor` 코드 정리 · `docs` 문서 · `chore` 설정
+
+## ⚠️ 한계와 다음 단계
+
+- 학습 데이터는 템플릿으로 만든 문장과 합성 음성이라, 실제 현장 소음·말투로 더 검증해야 합니다.
+- 보드 NPU용 8비트 변환 후 정확도가 PC보다 낮아(94.6%) 개선 후보를 비교하고 있습니다.
+- 기기 페어링(등록된 폰만 접속), 1시간 이상 연속 구동·전력 측정, 사진 첨부는 후속 과제입니다.
